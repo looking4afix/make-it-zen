@@ -193,6 +193,31 @@ test("Players: a page that refuses the pause gets its card back", async () => {
   assert.strictEqual((await listeners.message({ type: "media-list" }, {})).players.length, 1, "still playing after the grace period");
 });
 
+test("Copy URL: Firefox's own shortcut gets one toast, the legacy command copies", async () => {
+  const clip = [];
+  const nav = { clipboard: { writeText: async (t) => void clip.push(t) } };
+  const tab = { id: 9, url: "https://example.org/?utm_source=x" };
+
+  // Firefox copied (our command did not run): the page's key report shows the toast.
+  let t = load({}, { navigator: nav });
+  await t.send({ type: "copy-key" }, tab);
+  assert.strictEqual(t.calls.executed.length, 1, "toast after the key report");
+  assert.strictEqual(clip.length, 0, "Make it Zen did not copy");
+
+  // No Firefox shortcut on the key: the command copies; the key report adds no second toast.
+  t = load({}, { navigator: nav });
+  await t.listeners.command("copy-url", tab);
+  await t.send({ type: "copy-key" }, tab);
+  assert.deepStrictEqual(clip, [tab.url], "legacy copy");
+  assert.strictEqual(t.calls.executed.length, 1, "one toast for one press");
+
+  // Feature off: nothing.
+  t = load({ copyEnabled: false }, { navigator: nav });
+  await t.send({ type: "copy-key" }, tab);
+  await t.listeners.command("copy-url", tab);
+  assert.strictEqual(t.calls.executed.length, 0);
+});
+
 test("Copy URL: toast is injected, badge is the fallback on restricted pages", async () => {
   const { listeners, calls } = load();
   const copied = [];

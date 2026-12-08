@@ -30,7 +30,22 @@
     "message": "Cancel"
   },
   "optCopyEnabled": {
-    "message": "Enable the copy-URL shortcut"
+    "message": "Copy URL shortcut, with a “URL copied” toast"
+  },
+  "optCopyMore": {
+    "message": "Copy URL options"
+  },
+  "optCopyNativeHint": {
+    "message": "Recommended: let Firefox copy the link, so tracking parameters are removed (Firefox 162+). In about:keyboard, set “Copy Tab URL” to the shortcut below; Make it Zen then only shows the toast."
+  },
+  "optCopyShortcut": {
+    "message": "Firefox “Copy Tab URL” shortcut"
+  },
+  "optCopyShortcutHint": {
+    "message": "Click the field and press the keys. Backspace restores Ctrl+Shift+C."
+  },
+  "optCopyLegacy": {
+    "message": "Legacy"
   },
   "optGlanceEnabled": {
     "message": "Enable Glance link previews"
@@ -54,10 +69,10 @@
     "message": "Glance panel size"
   },
   "optShortcutHint": {
-    "message": "To change the copy shortcut: about:addons, gear icon, Manage Extension Shortcuts."
+    "message": "When Firefox has no shortcut on these keys, Make it Zen copies the URL itself (tracking parameters are kept). To change its key: about:addons, gear icon, Manage Extension Shortcuts."
   },
   "optBackCloses": {
-    "message": "Alt+Left closes new tabs and Glance (mouse Back button, if mapped to Alt+Left)"
+    "message": "Back (Alt+Left or the mouse Back button) closes Glance and tabs opened from another tab"
   },
   "cmdSidebarDesc": {
     "message": "Toggle the players sidebar"

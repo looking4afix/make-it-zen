@@ -17,6 +17,49 @@
     !e.shiftKey &&
     ((e.key === "ArrowLeft" && e.altKey && !e.ctrlKey && !e.metaKey) ||
       (e.key === "[" && e.metaKey && !e.altKey && !e.ctrlKey));
+  // The mouse Back button (X1): Firefox 162+ delivers it to pages as button 3, and
+  // preventDefault() on mouseup stops the navigation.
+  const MOUSE_BACK = 3;
+
+  /* ---------------------------------------------------------------- *
+   * Copy URL with Firefox's own "Copy Tab URL" shortcut: Firefox copies, the page only
+   * sees the key press. Report it so the background shows the "copied" toast (any frame:
+   * the key goes to the focused one). See background.js for the legacy path.
+   * ---------------------------------------------------------------- */
+
+  const copy = { enabled: true, shortcut: "Ctrl+Shift+C" };
+  browser.storage.sync
+    .get({ copyEnabled: true, copyShortcut: copy.shortcut })
+    .then((s) => {
+      copy.enabled = !!s.copyEnabled;
+      copy.shortcut = String(s.copyShortcut || "");
+    })
+    .catch(() => {});
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync") return;
+    if (changes.copyEnabled) copy.enabled = !!changes.copyEnabled.newValue;
+    if (changes.copyShortcut) copy.shortcut = String(changes.copyShortcut.newValue || "");
+  });
+
+  // Same format as the shortcut field in the settings (options.js): "Ctrl+Shift+C".
+  const shortcutOf = (e) => {
+    let key = e.key;
+    if (/^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
+    else if (/^Digit\d$/.test(e.code)) key = e.code.slice(5);
+    else if (key.length === 1) key = key.toUpperCase();
+    const mods = [e.ctrlKey && "Ctrl", e.altKey && "Alt", e.shiftKey && "Shift", e.metaKey && "Meta"].filter(Boolean);
+    return [...mods, key].join("+");
+  };
+
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (!copy.enabled || !copy.shortcut || e.repeat) return;
+      if (shortcutOf(e) !== copy.shortcut) return;
+      browser.runtime.sendMessage({ type: "copy-key" }).catch(() => {});
+    },
+    true
+  );
 
   if (window !== window.top) {
     const relay = () => browser.runtime.sendMessage({ type: "glance-escape" }).catch(() => {});
@@ -99,6 +142,17 @@
       }
     });
 
+    // The mouse Back button inside the preview closes it instead of going back.
+    window.addEventListener(
+      "mouseup",
+      (e) => {
+        if (e.button !== MOUSE_BACK || !isGlanceFrame()) return;
+        e.preventDefault();
+        relay();
+      },
+      true
+    );
+
     return;
   }
 
@@ -167,7 +221,7 @@
   );
 
   /* ---------------------------------------------------------------- *
-   * Back shortcut (Alt+Left, which the mouse Back button can be mapped to):
+   * Back (Alt+Left, or the mouse Back button on Firefox 162+):
    *   - Glance open: closes the preview.
    *   - Tab opened from another tab, still on its first page: closes the
    *     tab and returns to the opener (Back would do nothing there anyway).
@@ -181,21 +235,32 @@
     })
     .catch(() => {});
 
+  function onBack(e) {
+    if (!settings.backCloses) return;
+    const glance = !!current;
+    const tab = !glance && openedFromTab && history.length === 1;
+    if (glance) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeGlance();
+    } else if (tab) {
+      e.preventDefault();
+      e.stopPropagation();
+      browser.runtime.sendMessage({ type: "back-close" }).catch(() => {});
+    }
+  }
+
   window.addEventListener(
     "keydown",
     (e) => {
-      if (!settings.backCloses || !isBackKey(e)) return;
-      const glance = !!current;
-      const tab = !glance && openedFromTab && history.length === 1;
-      if (glance) {
-        e.preventDefault();
-        e.stopPropagation();
-        closeGlance();
-      } else if (tab) {
-        e.preventDefault();
-        e.stopPropagation();
-        browser.runtime.sendMessage({ type: "back-close" }).catch(() => {});
-      }
+      if (isBackKey(e)) onBack(e);
+    },
+    true
+  );
+  window.addEventListener(
+    "mouseup",
+    (e) => {
+      if (e.button === MOUSE_BACK) onBack(e);
     },
     true
   );

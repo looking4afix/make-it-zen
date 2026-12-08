@@ -1,6 +1,6 @@
 {
   "name": "make-it-zen",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "private": true,
   "license": "CC0-1.0",
   "description": "Zen-inspired features for Firefox: copy tab URL shortcut with toast, and Glance link previews.",

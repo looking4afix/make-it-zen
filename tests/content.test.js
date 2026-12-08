@@ -174,3 +174,62 @@ test("Players: other sites keep a finished-and-rewound player", async () => {
   await sleep(5);
   assert.strictEqual(posts.at(-1).paused, true, "still listed, paused");
 });
+
+const key = (w, init) =>
+  w.dispatchEvent(new w.KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
+
+test("Copy URL: the shortcut key is reported so the toast can follow Firefox's own copy", async () => {
+  let { window, sent } = makeWindow();
+  await sleep(20);
+  key(window, { key: "C", code: "KeyC", ctrlKey: true, shiftKey: true });
+  assert.strictEqual(sent.filter((m) => m.type === "copy-key").length, 1);
+  key(window, { key: "c", code: "KeyC", ctrlKey: true });
+  key(window, { key: "C", code: "KeyC", ctrlKey: true, shiftKey: true, repeat: true });
+  assert.strictEqual(sent.filter((m) => m.type === "copy-key").length, 1, "other keys and auto-repeat ignored");
+
+  ({ window, sent } = makeWindow({ settings: { copyShortcut: "Ctrl+Alt+U" } }));
+  await sleep(20);
+  key(window, { key: "C", code: "KeyC", ctrlKey: true, shiftKey: true });
+  key(window, { key: "u", code: "KeyU", ctrlKey: true, altKey: true });
+  assert.deepStrictEqual(sent.filter((m) => m.type === "copy-key").length, 1, "follows the setting");
+
+  ({ window, sent } = makeWindow({ settings: { copyEnabled: false } }));
+  await sleep(20);
+  key(window, { key: "C", code: "KeyC", ctrlKey: true, shiftKey: true });
+  assert(!sent.some((m) => m.type === "copy-key"), "feature off");
+});
+
+const mouse = (w, target, type, button) => {
+  const e = new w.MouseEvent(type, { bubbles: true, cancelable: true, composed: true, button });
+  target.dispatchEvent(e);
+  return e;
+};
+
+test("Mouse Back button closes Glance and stops the navigation", async () => {
+  const { window, sent } = makeWindow();
+  await sleep(20);
+  click(window, window.document.getElementById("l"), { altKey: true });
+  await sleep(30);
+  assert(shadowOf(window).querySelector(".wrap.open, .wrap"), "Glance open");
+  const forward = mouse(window, window.document.body, "mouseup", 4);
+  assert(!forward.defaultPrevented, "Forward is left alone");
+  const back = mouse(window, window.document.body, "mouseup", 3);
+  assert(back.defaultPrevented, "navigation prevented");
+  assert(shadowOf(window).querySelector(".closing"), "closing");
+  // The fake background says this tab was opened from another and it is on its first page.
+  const later = mouse(window, window.document.body, "mouseup", 3);
+  assert(later.defaultPrevented && sent.some((m) => m.type === "back-close"), "then it closes the tab");
+});
+
+test("Glance frame: the mouse Back button asks the top frame to close", async () => {
+  const { window: parent, sent } = makeWindow();
+  const iframe = parent.document.createElement("iframe");
+  parent.document.body.appendChild(iframe);
+  const w = iframe.contentWindow;
+  w.name = "zenify-glance-m";
+  w.browser = parent.browser;
+  w.eval(code);
+  const e = mouse(w, w.document.body, "mouseup", 3);
+  assert(e.defaultPrevented);
+  assert(sent.some((m) => m.type === "glance-escape"));
+});

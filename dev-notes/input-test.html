@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Input test</title>
+    <style>
+      body { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem; font: 15px/1.5 Arial, "Liberation Sans", sans-serif; background: #fff; color: #000; }
+      h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+      h2 { font-size: 1.05rem; margin: 1.5rem 0 .4rem; }
+      p, li { margin: .3rem 0; }
+      code { background: #f0f0f4; padding: 0 .25rem; border-radius: 3px; }
+      .row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .5rem 0; }
+      button { font: inherit; padding: .3rem .8rem; }
+      #log { height: 18rem; overflow-y: auto; margin-top: .75rem; padding: .5rem .75rem; border: 1px solid #c8c8d0; border-radius: 6px; font: 13px/1.45 Consolas, monospace; background: #fafafa; }
+      #log div:nth-child(odd) { background: #f1f1f5; }
+      .hit { color: #0b6b2b; font-weight: bold; }
+      iframe { width: 100%; height: 6rem; border: 1px dashed #c8c8d0; border-radius: 6px; margin-top: .5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Make it Zen: input test</h1>
+    <p>Logs what this page receives from the keyboard and the mouse. A content script sees the same DOM events, so what shows up here is what the extension can use. Not part of the extension (dev-notes is excluded from the zip).</p>
+
+    <h2>1. Mouse Back / Forward buttons (X1 / X2)</h2>
+    <p>Press them over this page. Firefox 162+ should log <code>mousedown</code>, <code>mouseup</code> and <code>auxclick</code> with <code>button 3</code> (Back) or <code>4</code> (Forward).</p>
+    <div class="row">
+      <button id="push" type="button">Add a history entry</button>
+      <span>History entries: <b id="hist"></b> · hash: <b id="hash"></b></span>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="block" checked /> preventDefault() on mouseup for buttons 3/4 (should stop Back/Forward)</label>
+    </div>
+    <p>Also press them inside this cross-origin-like frame (events there belong to the frame's own document):</p>
+    <iframe id="child" title="Child frame"></iframe>
+
+    <h2>2. Copy tab URL (native shortcut)</h2>
+    <ol>
+      <li>Open this page with tracking parameters (the link below adds them).</li>
+      <li>Press the shortcut you assigned in <code>about:keyboard</code> to Firefox's copy-URL command. Every keydown is logged, so we can see whether the page receives it.</li>
+      <li>Click <i>Read clipboard</i> (Firefox asks with a small "Paste" button) to see what was copied: the tracking parameters should be gone.</li>
+    </ol>
+    <div class="row">
+      <a id="tracked" href="#">Reload with ?utm_source=test&amp;utm_medium=x&amp;fbclid=abc123</a>
+      <button id="read" type="button">Read clipboard</button>
+    </div>
+
+    <div class="row">
+      <b>Log</b>
+      <button id="clear" type="button">Clear</button>
+    </div>
+    <div id="log"></div>
+
+    <script src="input-test.js"></script>
+  </body>
+</html>

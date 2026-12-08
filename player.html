@@ -34,6 +34,23 @@
           <input type="checkbox" id="copyEnabled" />
           <span data-i18n="optCopyEnabled"></span>
         </label>
+        <details class="sub" id="copyBox">
+          <summary data-i18n="optCopyMore"></summary>
+          <div class="sub-body">
+            <p class="hint" data-i18n="optCopyNativeHint"></p>
+            <label class="field">
+              <span data-i18n="optCopyShortcut"></span>
+              <input type="text" id="copyShortcut" class="keys" readonly spellcheck="false" />
+            </label>
+            <p class="hint" data-i18n="optCopyShortcutHint"></p>
+            <details class="sub">
+              <summary data-i18n="optCopyLegacy"></summary>
+              <div class="sub-body">
+                <p class="hint" data-i18n="optShortcutHint"></p>
+              </div>
+            </details>
+          </div>
+        </details>
         <label class="row">
           <input type="checkbox" id="glanceEnabled" />
           <span data-i18n="optGlanceEnabled"></span>
@@ -71,7 +88,6 @@
             <output id="sizeOut"></output>
           </span>
         </label>
-        <p class="hint" data-i18n="optShortcutHint"></p>
       </div>
     </details>
 

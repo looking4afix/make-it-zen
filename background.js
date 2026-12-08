@@ -6,6 +6,7 @@
 
 const DEFAULTS = {
   copyEnabled: true,
+  copyShortcut: "Ctrl+Shift+C",
   glanceEnabled: true,
   glanceModifier: "alt",
   glanceSize: 85,
@@ -107,6 +108,36 @@ async function flashBadge(tabId, text, color) {
   }
 }
 
+// One toast per key press: the page and the command can both report the same press.
+const TOAST_DEDUPE_MS = 800;
+const lastToastAt = new Map(); // tabId -> time
+
+async function showCopiedToast(tabId) {
+  const now = Date.now();
+  if (now - (lastToastAt.get(tabId) || 0) < TOAST_DEDUPE_MS) return;
+  lastToastAt.set(tabId, now);
+  try {
+    await browser.tabs.executeScript(tabId, {
+      code: `(${injectedToast.toString()})(${JSON.stringify(browser.i18n.getMessage("toastCopied"))}, 1600);`,
+    });
+  } catch (_) {
+    // Restricted page (about:, addons.mozilla.org, PDF viewer, new tab...).
+    flashBadge(tabId, "✓", "#2e7d32");
+  }
+}
+
+/*
+ * Copy URL has two paths for the same key (Ctrl+Shift+C by default):
+ *  - Firefox 161+ has its own "Copy Tab URL" shortcut (about:keyboard; 162+ also removes
+ *    tracking parameters). When it is set to the same key it takes priority and this
+ *    command never runs. The page still sees the key press, so glance.js reports it
+ *    ("copy-key") and the toast is shown here. Extensions cannot read about:keyboard, so
+ *    the key is the `copyShortcut` setting.
+ *  - Legacy: when Firefox has no shortcut on that key, this command copies the URL itself.
+ * The key report waits COPY_KEY_WAIT_MS so the command's own toast wins when both happen.
+ */
+const COPY_KEY_WAIT_MS = 250;
+
 browser.commands.onCommand.addListener(async (command, tab) => {
   if (command !== "copy-url") return;
   const settings = await getSettings();
@@ -120,16 +151,17 @@ browser.commands.onCommand.addListener(async (command, tab) => {
     flashBadge(tab.id, "!", "#c62828");
     return;
   }
-
-  try {
-    await browser.tabs.executeScript(tab.id, {
-      code: `(${injectedToast.toString()})(${JSON.stringify(browser.i18n.getMessage("toastCopied"))}, 1600);`,
-    });
-  } catch (_) {
-    // Restricted page (about:, addons.mozilla.org, PDF viewer, new tab...).
-    flashBadge(tab.id, "✓", "#2e7d32");
-  }
+  await showCopiedToast(tab.id);
 });
+
+async function onCopyKey(tab) {
+  const settings = await getSettings();
+  if (!settings.copyEnabled) return;
+  const pressedAt = Date.now();
+  await new Promise((r) => setTimeout(r, COPY_KEY_WAIT_MS));
+  if ((lastToastAt.get(tab.id) || 0) >= pressedAt - TOAST_DEDUPE_MS) return;
+  await showCopiedToast(tab.id);
+}
 
 /* ------------------------------------------------------------------ *
  * Glance: per-tab state (kept in memory: the background page is persistent)
@@ -527,6 +559,11 @@ async function handleMessage(msg, sender) {
 
     case "media-clear": {
       dropPlayers(tab.id, sender.frameId || 0);
+      return undefined;
+    }
+
+    case "copy-key": {
+      await onCopyKey(tab);
       return undefined;
     }
 

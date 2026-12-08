@@ -54,7 +54,10 @@ For sign-in problems, `dev-notes/debug-cookies.js` logs cookie names (never valu
 
 ### Copy URL
 
-No logs: on pages where extensions can't inject (about:, addons.mozilla.org, the PDF viewer) a ✓ badge on the toolbar icon replaces the toast, and a red `!` badge means the clipboard write failed.
+- `message copy-key tab N` — the page saw the Copy URL shortcut (the `copyShortcut` setting). If Firefox's own Copy Tab URL has that key, the copy is Firefox's and this message only brings the toast; if not, the `copy-url` command copies too and the toast is shown once.
+- `dev-notes/input-test.html` logs the keys and mouse buttons (Back = `button 3`) a page receives. Serve it locally (`python -m http.server` in `dev-notes`) to test a new Firefox version.
+
+On pages where extensions can't inject (about:, addons.mozilla.org, the PDF viewer) a ✓ badge on the toolbar icon replaces the toast, and a red `!` badge means the clipboard write failed.
 
 ## Build
 

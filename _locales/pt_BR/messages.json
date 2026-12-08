@@ -30,7 +30,22 @@
     "message": "Cancelar"
   },
   "optCopyEnabled": {
-    "message": "Ativar o atalho de copiar URL"
+    "message": "Atalho de copiar URL, com o aviso “URL copiada”"
+  },
+  "optCopyMore": {
+    "message": "Opções de copiar URL"
+  },
+  "optCopyNativeHint": {
+    "message": "Recomendado: deixe o Firefox copiar o link, assim os parâmetros de rastreamento são removidos (Firefox 162+). Em about:keyboard, defina “Copy Tab URL” com o atalho abaixo; o Make it Zen passa a só mostrar o aviso."
+  },
+  "optCopyShortcut": {
+    "message": "Atalho “Copy Tab URL” do Firefox"
+  },
+  "optCopyShortcutHint": {
+    "message": "Clique no campo e pressione as teclas. Backspace volta para Ctrl+Shift+C."
+  },
+  "optCopyLegacy": {
+    "message": "Legado"
   },
   "optGlanceEnabled": {
     "message": "Ativar a pré-visualização Glance de links"
@@ -54,10 +69,10 @@
     "message": "Tamanho do painel Glance"
   },
   "optShortcutHint": {
-    "message": "Para mudar o atalho de copiar: about:addons, ícone de engrenagem, Gerenciar atalhos de extensões."
+    "message": "Quando o Firefox não tem atalho nessas teclas, o Make it Zen copia a URL ele mesmo (os parâmetros de rastreamento continuam). Para mudar a tecla: about:addons, ícone de engrenagem, Gerenciar atalhos de extensões."
   },
   "optBackCloses": {
-    "message": "Alt+Esquerda fecha novas abas e o Glance (botão Voltar do mouse, se mapeado para Alt+Esquerda)"
+    "message": "Voltar (Alt+Esquerda ou o botão Voltar do mouse) fecha o Glance e as abas abertas a partir de outra"
   },
   "cmdSidebarDesc": {
     "message": "Abrir/fechar a barra lateral de players"
